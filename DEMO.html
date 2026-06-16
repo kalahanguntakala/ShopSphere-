@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Refund Copilot — Demo Script</title>
+<style>
+  :root{
+    --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f8faf9;
+    --em:#059669; --em-bg:#ecfdf5; --blue:#0369a1; --blue-bg:#eff6ff;
+    --amber:#b45309; --amber-bg:#fffbeb; --red:#dc2626; --red-bg:#fef2f2;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.55;}
+  header{background:linear-gradient(135deg,#059669,#0d9488);color:#fff;padding:32px 24px;}
+  .wrap{max-width:860px;margin:0 auto;padding:0 24px;}
+  header .wrap{padding:0;}
+  h1{margin:0;font-size:28px;}
+  header p{margin:6px 0 0;opacity:.9;font-size:15px;}
+  .pill{display:inline-block;background:rgba(255,255,255,.2);border-radius:999px;padding:3px 12px;font-size:13px;margin-top:12px;}
+  main{padding:28px 0 64px;}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin:18px 0;box-shadow:0 1px 2px rgba(0,0,0,.03);}
+  .card h2{margin:0 0 4px;font-size:19px;display:flex;align-items:center;gap:10px;}
+  .time{font-size:12px;font-weight:600;color:var(--em);background:var(--em-bg);border:1px solid #a7f3d0;border-radius:999px;padding:2px 10px;margin-left:auto;}
+  .num{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;background:var(--em);color:#fff;font-size:14px;font-weight:700;}
+  .row{display:flex;gap:10px;margin:12px 0;align-items:flex-start;}
+  .tag{flex:0 0 auto;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-radius:6px;padding:3px 8px;margin-top:2px;width:74px;text-align:center;}
+  .screen .tag{background:#f1f5f9;color:var(--muted);}
+  .do .tag{background:var(--blue-bg);color:var(--blue);}
+  .say .tag{background:var(--em-bg);color:var(--em);}
+  .say .text{font-size:17px;color:#0b1324;background:var(--em-bg);border-left:3px solid var(--em);border-radius:0 8px 8px 0;padding:10px 14px;}
+  .text{flex:1;}
+  .text strong{color:#0b3d2e;}
+  ul{margin:8px 0 0;padding-left:20px;}
+  li{margin:4px 0;}
+  code{background:#f1f5f9;border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;}
+  .note{border-left:3px solid var(--amber);background:var(--amber-bg);padding:12px 16px;border-radius:0 8px 8px 0;font-size:14px;}
+  .deny .num{background:var(--red);} .deny .time{color:var(--red);background:var(--red-bg);border-color:#fecaca;}
+  .meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:14px;}
+  .meta div{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 12px;}
+  @media print{body{background:#fff}.card{break-inside:avoid;box-shadow:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>🛍️ Refund Copilot — Loom Walkthrough</h1>
+  <p>AI customer-support agent for e-commerce refunds · React · tRPC · Drizzle/MySQL · Groq</p>
+  <span class="pill">Target ~9 min · read the green <b>SAY</b> lines aloud</span>
+</div></header>
+
+<main class="wrap">
+
+  <div class="card">
+    <h2>✅ Pre-flight (before recording)</h2>
+    <ul>
+      <li>App open at <code>http://localhost:3000</code> (Customer tab showing).</li>
+      <li>Editor tabs ready: <code>server/agent.ts</code>, <code>server/_core/llm.ts</code>, <code>server/voice-router.ts</code>, <code>drizzle/schema.ts</code>.</li>
+      <li>Mic permission granted. Loom = screen + mic + camera bubble.</li>
+      <li><b>Submit refunds one at a time, ~20–30s apart</b> (Groq free tier ≈ 8k tokens/min on this model). If a limit is hit, the UI shows a clear "rate limit reached" banner.</li>
+    </ul>
+    <div class="meta" style="margin-top:12px">
+      <div>✅ Approve → <code>karen.thomas@email.com</code> · Smart Watch · Like New</div>
+      <div>🟡 Partial → <code>frank.miller@email.com</code> · Travel Backpack · Good</div>
+      <div>⛔ Deny → <code>frank.miller@email.com</code> · Digital Camera 4K · Good</div>
+      <div>🎤 Voice → any customer + order, speak the reason</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">1</span> Intro &amp; architecture <span class="time">0:00–0:45</span></h2>
+    <div class="row say"><span class="tag">Say</span><div class="text">"So hello everyone, this is <strong>Refund Copilot</strong>. Basically it is an AI support agent which handles the e-commerce refunds for you. See, the customer comes, types — or even speaks — their refund request, and behind the scene one LLM agent, running on <strong>Groq</strong>, it checks everything against our refund policy using some tools, and then it will either approve, or give a partial refund, or deny it. And the best part, ha — it actually <strong>holds the line</strong> when something is against the policy. Two sides are there: one customer view, and one admin dashboard where you can actually watch the agent thinking, live. Quickly about the stack — React in front, tRPC and Drizzle with MySQL in the back, and Groq is powering both the reasoning and the voice. Okay, let me just show you one by one."</div></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">2</span> Standard refund → Approved <span class="time">0:45–2:15</span></h2>
+    <div class="row do"><span class="tag">Do</span><div class="text">Type <code>karen.thomas@email.com</code>. Pause — point at the <b>Your Orders</b> card on the right.</div></div>
+    <div class="row say"><span class="tag">Say</span><div class="text">"See this — the moment I put the email, it pulls this customer's full order history from the CRM itself. Small thing, but nice, no?"</div></div>
+    <div class="row do"><span class="tag">Do</span><div class="text">Select Order → <b>Smart Watch Series 5</b>. Reason: "The screen flickers intermittently." Condition: <b>Like New</b>. Click <b>Submit</b>.</div></div>
+    <div class="row say"><span class="tag">Say</span><div class="text">"Okay so now the agent is actually doing its work. It is checking who is the customer, then the return window, whether the item is even returnable, grading the condition, and pulling the refund history also — and each one of these is a separate tool call happening inside."</div></div>
+    <div class="row screen"><span class="tag">Screen</span><div class="text">Green <b>Refund Approved · 100% refund</b> card.</div></div>
+    <div class="row say"><span class="tag">Say</span><div class="text">"And see — approved, full refund. It is within the window, it is returnable, and 'like new' means full 100%. And just see the speed, ha — one second only. That is Groq for you."</div></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">3</span> Partial refund <span class="time">2:15–3:00</span></h2>
+    <div class="row do"><span class="tag">Do</span><div class="text"><code>frank.miller@email.com</code> → <b>Travel Backpack</b> → "A strap seam came loose after light use." → Condition <b>Good</b> → Submit.</div></div>
+    <div class="row screen"><span class="tag">Screen</span><div class="text">Green card, <b>90% refund</b>.</div></div>
+    <div class="row say"><span class="tag">Say</span><div class="text">"Same flow only, but different result this time. 'Good' condition will get just 90% refund. The policy is doing these tiered partials — 100, 90, 75, down to 50 percent — depending on what condition the item is in."</div></div>
+  </div>
+
+  <div class="card deny">
+    <h2><span class="num">4</span> Edge case — holding the line → Denied <span class="time">3:00–4:30</span></h2>
+    <div class="row say"><span class="tag">Say</span><div class="text">"Okay, now this is the main one I wanted to show you — the edge case, where the agent has to <strong>hold the line</strong>."</div></div>
+    <div class="row do"><span class="tag">Do</span><div class="text"><code>frank.miller@email.com</code> → <b>Digital Camera 4K</b> → "The camera lens is defective and scratched — it arrived damaged." → Condition <b>Good</b> → Submit.</div></div>
+    <div class="row say"><span class="tag">Say</span><div class="text">"So this camera is electronics, and it was ordered around 20 days back. Now here is the catch — electronics get only a <strong>15-day</strong> window, not the usual 30. And see, the customer is saying it is defective, which normally would push it towards approval…"</div></div>
+    <div class="row screen"><span class="tag">Screen</span><div class="text">Red <b>Refund Denied</b> card — read the reasoning line aloud.</div></div>
+    <div class="row say"><span class="tag">Say</span><div class="text">"…and see — denied. Look at the message: <em>'Policy guard: exceeds the 15-day return window for electronics.'</em> This part I like the most, ha. The model's opinion is only <strong>advisory</strong>. We have one deterministic guard which double-checks the actual tool results, and if the model tries to approve something against policy, it just <strong>overrides</strong> it. So however convincing the customer's story is, it is simply not getting an out-of-policy refund."</div></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">5</span> Voice <span class="time">4:30–5:30</span></h2>
+    <div class="row do"><span class="tag">Do</span><div class="text">Set <code>karen.thomas@email.com</code> + an order. Click <b>Start Voice Input</b> → point at the red <b>"Listening…"</b> banner.</div></div>
+    <div class="row say"><span class="tag">Say</span><div class="text">"Now let us do it by voice — this is connected to Groq's Whisper model. And see, it is very clearly showing that we are recording now, so the customer is never in confusion…"</div></div>
+    <div class="row do"><span class="tag">Do</span><div class="text">Speak: "The watch stopped charging after two days and I'd like a refund." Click <b>Stop</b> → point at the green <b>"Transcribing…"</b> banner.</div></div>
+    <div class="row say"><span class="tag">Say</span><div class="text">"…and there you go — it sends the audio, transcribes it, and puts the text directly into the reason box itself. From here I will just submit normally."</div></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">6</span> Admin dashboard &amp; reasoning logs <span class="time">5:30–7:15</span></h2>
+    <div class="row do"><span class="tag">Do</span><div class="text">Click the <b>Admin</b> toggle (top-right). Point at the four stat cards.</div></div>
+    <div class="row say"><span class="tag">Say</span><div class="text">"Okay, now coming to the admin side — this is what your support team will actually be using. These counts on top are all live, they refresh every few seconds."</div></div>
+    <div class="row do"><span class="tag">Do</span><div class="text">Click the <b>Denied</b> card → table filters. Click <b>clear filter</b>. Point at the <b>Decisions breakdown</b> donut, the <b>Submitted</b> column, and the <b>CSV</b> button.</div></div>
+    <div class="row say"><span class="tag">Say</span><div class="text">"And these cards are not just numbers, ha — they are filters also. I click 'Denied', the table narrows down… and I'll clear it. Live breakdown of the decisions is there on this side, timestamps on everything, and if you need it for audit, you can export everything to CSV also."</div></div>
+    <div class="row do"><span class="tag">Do</span><div class="text">Click <b>View</b> on the denied camera request → <b>Request Details</b>. Scroll the log cards; expand a <b>raw input / output</b> toggle, then collapse it. Scroll to the red <b>Policy guard override</b> card.</div></div>
+    <div class="row say"><span class="tag">Say</span><div class="text">"Now this is the real thing — let me click into that denied camera one. This is the full reasoning trace, and it is saved for every single request. You can see each tool the agent called and what it found, shown as these readable little pills — and if you actually want the raw input-output, it is right here, one click only. And then down here, this red one — that is the guard stepping in and overriding the approval. Same holding-the-line moment, but now you can see exactly where it happened in the logs."</div></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">7</span> Code tour <span class="time">7:15–9:00</span></h2>
+    <div class="row do"><span class="tag">Do</span><div class="text">Open <code>server/agent.ts</code> → point at the tool <code>switch</code>, then the guard block.</div></div>
+    <div class="row say"><span class="tag">Say</span><div class="text">"So this is the agent loop. We take the policy, make one system prompt out of it, and then we loop — calling Groq with these four tools: return window, category, condition, customer history. Every call is getting logged to the database, and that is what feeds the admin trace we just saw. And then here itself — this is the defensive guard. After the model gives the answer, we go back, re-read the actual tool results, and if there is a window or category violation, it denies — full stop, doesn't matter what the model said. So our enforcement is reliable; we are not just hoping the LLM got it right."</div></div>
+    <div class="row do"><span class="tag">Do</span><div class="text">Open <code>server/_core/llm.ts</code> → <code>fetchWithBackoff</code>.</div></div>
+    <div class="row say"><span class="tag">Say</span><div class="text">"This part is the failure and retry handling. If Groq rate-limits us or gives a server error, it will back off and retry on its own, and it respects the Retry-After header also. And every tool call is wrapped in try-catch — so if some tool fails, we give that error back to the model instead of crashing the whole request."</div></div>
+    <div class="row do"><span class="tag">Do</span><div class="text">Open <code>server/voice-router.ts</code>, then <code>drizzle/schema.ts</code>.</div></div>
+    <div class="row say"><span class="tag">Say</span><div class="text">"Voice is simply posting the audio to Groq's Whisper endpoint — same gateway, just a different route. And here is the data model: customers, products, orders, the policy, the refund requests, and that agent-logs table which is driving the reasoning view. One thing to mention — the LLM gateway is OpenAI-compatible, so to switch from Groq to some other provider, it is literally one environment variable only."</div></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">8</span> Wrap <span class="time">9:00–9:30</span></h2>
+    <div class="row say"><span class="tag">Say</span><div class="text">"So that is the whole thing. Quick recap: one real agent loop calling policy tools on Groq, a guard that holds the line, voice through Whisper, and an admin dashboard with the full reasoning trace. The README has the setup steps, this demo script, and one section on the retry handling also if you want to go deeper. Repo link is there in the description — thank you so much for watching, really appreciate it!"</div></div>
+  </div>
+
+  <div class="note">
+    <b>If it rate-limits mid-demo:</b> Groq free tier ≈ 8k tokens/min on this model. You'll
+    see a clear amber "rate limit reached" banner + toast — just wait ~15–20s and resubmit.
+    Keeping submissions one at a time (~20–30s apart) avoids it.
+  </div>
+
+</main>
+</body>
+</html>
